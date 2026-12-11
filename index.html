@@ -1,26 +1,227 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ziggurat</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-    video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    #sound { position: fixed; right: 24px; bottom: 24px; padding: 10px 18px; border: 1px solid rgba(255,255,255,0.6); border-radius: 999px; background: rgba(0,0,0,0.35); color: #fff; font: 14px/1 sans-serif; letter-spacing: 0.08em; cursor: pointer; }
-    </style>
-  </head>
-  <body>
-    <video id="film" src="ZIGGURAT_web.mov" autoplay muted loop playsinline></video>
-    <button id="sound" type="button">SOUND ON</button>
-    <script>
-      var film = document.getElementById('film');
-      var btn = document.getElementById('sound');
-      btn.addEventListener('click', function () {
-        film.muted = !film.muted;
-        btn.textContent = film.muted ? 'SOUND ON' : 'SOUND OFF';
-        if (!film.muted) { film.play(); }
-      });
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ziggurat | Strategy and design consultancy</title>
+<meta name="description" content="Ziggurat is a strategy and design consultancy. We help clients make sense of complex issues, understand how their organizations work, and decide what to do next.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --chalk: #F3F2EC;
+  --limestone: #C5BBA8;
+  --haze: #BDC9CC;
+  --slate: #4F6564;
+  --deep: #2E3438;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --body: "Instrument Sans", Arial, sans-serif;
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--chalk); color: var(--deep); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--slate); outline-offset: 3px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -0.005em; }
+.label { font: 600 12px/1 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--slate); margin: 0 0 18px; }
+
+/* Film */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: var(--deep); color: #fff; }
+.hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(46,52,56,0.55), rgba(46,52,56,0) 22%, rgba(46,52,56,0) 75%, rgba(46,52,56,0.45)); pointer-events: none; }
+.nav { position: absolute; top: 0; left: 0; right: 0; z-index: 2; }
+.nav .wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 22px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.35); }
+.nav .brand { font: 600 13px/1 var(--body); letter-spacing: 0.32em; text-decoration: none; }
+.nav ul { display: flex; gap: clamp(18px, 4vw, 44px); list-style: none; margin: 0; padding: 0; }
+.nav a { font-size: 14px; text-decoration: none; }
+.nav ul a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.explore { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); font-size: 14px; letter-spacing: 0.06em; text-decoration: none; }
+.sound { position: absolute; z-index: 2; right: clamp(20px, 5vw, 56px); bottom: 22px; padding: 9px 16px; border: 1px solid rgba(255,255,255,0.6); border-radius: 999px; background: rgba(46,52,56,0.35); color: #fff; font: 600 11px/1 var(--body); letter-spacing: 0.14em; cursor: pointer; }
+
+/* Opening */
+.opening { padding: clamp(72px, 11vw, 140px) 0; }
+.opening .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: end; }
+.opening h1 { font-size: clamp(48px, 7.4vw, 96px); }
+.opening p { margin: 0 0 28px; max-width: 34em; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-block; padding: 14px 22px; font: 600 15px/1 var(--body); text-decoration: none; border: 1px solid var(--slate); }
+.btn.primary { background: var(--slate); color: var(--chalk); }
+.btn.primary:hover { background: var(--deep); border-color: var(--deep); }
+.btn.secondary { color: var(--slate); }
+.btn.secondary:hover { background: var(--slate); color: var(--chalk); }
+
+/* What we do */
+.offer { padding: 0 0 clamp(72px, 10vw, 130px); }
+.offer h2 { font-size: clamp(34px, 4.2vw, 52px); margin-bottom: clamp(32px, 4vw, 52px); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3.5vw, 48px); }
+.cols article { border-top: 1px solid var(--deep); padding-top: 22px; }
+.cols h3 { font-size: clamp(26px, 2.6vw, 32px); margin-bottom: 12px; }
+.cols p { margin: 0; }
+
+/* Selected work */
+.work { background: var(--deep); color: var(--chalk); padding: clamp(72px, 10vw, 130px) 0; }
+.work .label { color: var(--haze); }
+.work .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 96px); }
+.work h2 { font-size: clamp(36px, 4.8vw, 60px); }
+.work p { margin: 0 0 16px; max-width: 36em; }
+
+/* Gathering design */
+.gather { background: var(--haze); padding: clamp(72px, 10vw, 130px) 0; }
+.gather .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 96px); }
+.gather h2 { font-size: clamp(36px, 4.8vw, 60px); }
+.gather p { margin: 0; max-width: 36em; }
+
+/* How we work */
+.practice { background: var(--limestone); padding: clamp(64px, 8vw, 100px) 0; }
+.practice h2 { font-size: clamp(32px, 3.6vw, 44px); margin-bottom: 36px; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps li { border-top: 1px solid var(--deep); padding-top: 14px; font-family: var(--display); font-size: 24px; font-weight: 600; counter-increment: step; }
+.steps li::before { content: "0" counter(step); display: block; font: 600 11px/1 var(--body); letter-spacing: 0.14em; color: var(--slate); margin-bottom: 10px; }
+
+/* Inquiry */
+.inquiry { padding: clamp(80px, 12vw, 150px) 0; text-align: center; }
+.inquiry h2 { font-size: clamp(40px, 5.6vw, 72px); margin-bottom: 22px; }
+.inquiry p { margin: 0 auto 32px; max-width: 32em; }
+.inquiry .buttons { justify-content: center; }
+
+footer { border-top: 1px solid var(--limestone); }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 26px; padding-bottom: 32px; font-size: 14px; }
+footer a { text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .opening .wrap, .work .wrap, .gather .wrap { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .steps li:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .nav .brand { letter-spacing: 0.22em; }
+  .explore { display: none; }
+  .sound { left: 50%; right: auto; transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <video id="film" src="ZIGGURAT_web.mov" autoplay muted loop playsinline aria-label="Ziggurat film: limestone coastline and moving water"></video>
+  <nav class="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="brand" href="#top">ZIGGURAT</a>
+      <ul>
+        <li><a href="#practice">Practice</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <a class="explore" href="#top">Explore &darr;</a>
+  <button class="sound" id="sound" type="button" aria-pressed="false">SOUND ON</button>
+</header>
+
+<main>
+  <section class="opening" id="top">
+    <div class="wrap">
+      <h1>Make differences work.</h1>
+      <div>
+        <p>Ziggurat is a strategy and design consultancy. We help clients make sense of complex issues, understand how their organizations work, and decide what to do next. We bring that discipline to designing and producing meetings, retreats, weddings, and celebrations.</p>
+        <div class="buttons">
+          <a class="btn primary" href="#contact">Discuss a project</a>
+          <a class="btn secondary" href="#work">See our work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="offer" aria-labelledby="offer-title">
+    <div class="wrap">
+      <p class="label">What we do</p>
+      <h2 id="offer-title">Three ways to work with us</h2>
+      <div class="cols">
+        <article>
+          <h3>Strategic advisory</h3>
+          <p>When an issue reaches an impasse, we clarify what&rsquo;s at stake, weigh the options, and recommend a way forward.</p>
+        </article>
+        <article>
+          <h3>Organizational assessment</h3>
+          <p>We examine how leadership, roles, and decision-making work in practice and where changes would help the organization deliver on its goals.</p>
+        </article>
+        <article>
+          <h3>Event curation and production</h3>
+          <p>We design and deliver meetings, retreats, weddings, and celebrations around the client&rsquo;s purpose, preferences, and budget.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div>
+        <p class="label">Selected work &middot; Cultural foundation, Paris</p>
+        <h2 id="work-title">A shared mission needed a way forward.</h2>
+      </div>
+      <div>
+        <p>Ziggurat assessed how a Paris cultural foundation&rsquo;s board governed, made decisions, and supported its programming. Stakeholder interviews revealed a common vision for the institution.</p>
+        <p>Our report identified what was getting in the way of acting on it and recommended practical changes across governance, programming, and fundraising.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gather" aria-labelledby="gather-title">
+    <div class="wrap">
+      <div>
+        <p class="label">Gathering design</p>
+        <h2 id="gather-title">A gathering should feel like it belongs to the people in it.</h2>
+      </div>
+      <p>We shape the setting, pace, and hospitality around what the occasion calls for. We work with what a place already offers, from natural light to acoustics, and put the budget where it will make the most difference to the guest experience. Then we carry those choices through production.</p>
+    </div>
+  </section>
+
+  <section class="practice" id="practice" aria-labelledby="practice-title">
+    <div class="wrap">
+      <h2 id="practice-title">How we work</h2>
+      <ol class="steps">
+        <li>Understand</li>
+        <li>Align</li>
+        <li>Design</li>
+        <li>Steward</li>
+        <li>Reflect</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="inquiry" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 id="contact-title">Bring us a challenge or an occasion.</h2>
+      <p>Tell us what you&rsquo;re working through or planning, who&rsquo;s involved, and what a good outcome would look like.</p>
+      <div class="buttons">
+        <a class="btn primary" href="mailto:jeremy@ziggurat.world?subject=Project%20inquiry">Discuss a project</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ziggurat &middot; Msida, Malta</span>
+    <a href="mailto:jeremy@ziggurat.world">jeremy@ziggurat.world</a>
+  </div>
+</footer>
+
+<script>
+var film = document.getElementById('film');
+var sound = document.getElementById('sound');
+sound.addEventListener('click', function () {
+  film.muted = !film.muted;
+  sound.textContent = film.muted ? 'SOUND ON' : 'SOUND OFF';
+  sound.setAttribute('aria-pressed', String(!film.muted));
+  if (!film.muted) { film.play(); }
+});
+</script>
+</body>
 </html>
