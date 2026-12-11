@@ -7,74 +7,95 @@
 <meta name="description" content="Ziggurat is a strategy and design consultancy. The architecture of human experience.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  /* Taken from the film: the darkest stone and the cloud */
   --stone: #17150F;
-  --stone-2: #24211A;
-  --cloud-hi: #ECEBE6;
-  --cloud-lo: #B4B9BA;
-  --cloud-text: #DCDBD5;
-  --cloud-grad: linear-gradient(160deg, #ECEBE6 0%, #CFD1CF 55%, #B4B9BA 100%);
-  --display: "Cormorant Garamond", Georgia, serif;
-  --body: "Instrument Sans", Arial, sans-serif;
-  --edge: clamp(18px, 4vw, 48px);
+  --white: #FFFFFF;
+  --text: #F4F4F1;
+  --slate: rgba(94, 114, 134, 0.88);
+  --slate-hi: rgba(110, 132, 154, 0.95);
+  --field: rgba(200, 204, 208, 0.42);
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --edge: clamp(20px, 3.6vw, 58px);
+  --col-l: 370px;
+  --col-r: 392px;
+  --gap: 26px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--stone); color: var(--cloud-text); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow: hidden; }
-button { font: inherit; }
-:focus-visible { outline: 1px solid var(--cloud-hi); outline-offset: 4px; }
+body { background: var(--stone); color: var(--text); font: 400 16px/1.38 var(--body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input { font: inherit; }
+:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
 
 /* Film */
 .film { position: fixed; inset: 0; }
 .film video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .film::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(23,21,15,0.35), rgba(23,21,15,0) 18%, rgba(23,21,15,0) 70%, rgba(23,21,15,0.55)); }
+  background:
+    linear-gradient(to bottom, rgba(10,12,16,0.22) 0%, rgba(10,12,16,0.08) 30%, rgba(10,12,16,0.18) 60%, rgba(10,12,16,0.48) 100%); }
 
-.brand { position: fixed; z-index: 3; top: var(--edge); left: var(--edge); font: 600 12px/1 var(--body); letter-spacing: 0.34em; color: var(--cloud-hi); }
-.sound { position: fixed; z-index: 3; top: calc(var(--edge) - 8px); right: var(--edge); padding: 8px 0; background: none; border: 0; color: var(--cloud-hi); font: 600 10px/1 var(--body); letter-spacing: 0.18em; cursor: pointer; opacity: 0.75; }
-.sound:hover { opacity: 1; }
+/* Top bar */
+.brand { position: fixed; z-index: 3; top: calc(var(--edge) - 7px); left: var(--edge); font: 400 20px/1 var(--body); letter-spacing: 0.32em; color: var(--white); }
+.sound { position: fixed; z-index: 3; top: calc(var(--edge) - 15px); right: var(--edge); padding: 8px 0; background: none; border: 0; color: rgba(255,255,255,0.9); font: 500 16px/1 var(--body); letter-spacing: 0.16em; cursor: pointer; }
+.sound:hover { color: var(--white); }
 
-/* The two buttons */
-.trigger { position: fixed; z-index: 3; bottom: var(--edge); padding: 0 0 6px; background: none; border: 0; border-bottom: 1px solid rgba(236,235,230,0.55);
-  color: var(--cloud-hi); font: 500 clamp(22px, 2.4vw, 30px)/1 var(--display); letter-spacing: 0.02em; cursor: pointer; transition: border-color .3s, opacity .3s; }
-.trigger:hover, .trigger[aria-expanded="true"] { border-color: var(--cloud-hi); }
-.trigger.left { left: var(--edge); }
-.trigger.right { right: var(--edge); }
+/* Centre stage: copy + email + buttons */
+.stage { position: fixed; z-index: 3; left: 50%; bottom: 47px; transform: translateX(-50%); width: calc(var(--col-l) + var(--gap) + var(--col-r)); text-shadow: 0 1px 12px rgba(0,0,0,0.25); transition: opacity .4s ease; }
+.cols { display: grid; grid-template-columns: var(--col-l) var(--col-r); column-gap: var(--gap); align-items: end; }
 
-/* Callout boxes */
-.callout { position: fixed; z-index: 4; bottom: calc(var(--edge) + 58px); width: min(440px, calc(100vw - 2 * var(--edge)));
-  max-height: calc(100svh - 2 * var(--edge) - 110px); overflow: auto; padding: 34px 34px 30px;
-  opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
-.callout.open { opacity: 1; visibility: visible; transform: none; transition: opacity .45s ease, transform .45s ease, visibility 0s; }
-.callout.left { left: var(--edge); }
-.callout.right { right: var(--edge); width: min(500px, calc(100vw - 2 * var(--edge))); }
-.close { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; color: inherit; opacity: 0.6; }
-.close:hover { opacity: 1; }
-.kicker { margin: 0 0 14px; font: 600 10px/1 var(--body); letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
-.callout h2 { margin: 0 0 18px; font: 500 clamp(30px, 3vw, 38px)/1.08 var(--display); }
+.copy { text-align: right; }
+.copy h1 { margin: 0 0 24px; font: 700 18px/1.3 var(--body); color: var(--white); }
+.copy p { margin: 0 0 22px; font-size: 16px; line-height: 1.38; }
+.copy p:last-child { margin-bottom: 0; }
+.copy b { font-weight: 700; color: var(--white); }
 
-/* Who we are: dark stone, cloud lettering */
-.who { background: var(--stone); color: var(--cloud-text); border: 1px solid rgba(220,219,213,0.12); }
-.who h2 { background: var(--cloud-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.who ul { list-style: none; margin: 0; padding: 0; }
-.who li { padding: 14px 0 0; margin-top: 14px; border-top: 1px solid rgba(220,219,213,0.18); }
-.who li:empty { display: none; }
+.signup { padding-bottom: 0; }
+.signup label { display: block; margin: 0 0 10px; font: 700 18px/1.3 var(--body); color: var(--white); }
+.signup input { display: block; width: 100%; height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: var(--field); color: var(--white); font: italic 400 18px/1 var(--body); -webkit-appearance: none; appearance: none; }
+.signup input::placeholder { color: rgba(255,255,255,0.92); opacity: 1; }
+.signup input:focus { outline: 1px solid rgba(255,255,255,0.7); outline-offset: 0; background: rgba(200,204,208,0.5); }
 
-/* Work with us: the inversion, cloud ground, stone lettering */
-.work { background: var(--cloud-grad); color: var(--stone); }
-.work p.note { margin: 0 0 16px; font-size: 15px; }
-.work .form { position: relative; height: min(460px, 52svh); background: var(--cloud-hi); }
-.work iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.work .mail { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--stone); text-underline-offset: 4px; }
+.actions { display: flex; justify-content: center; gap: 26px; margin-top: 39px; }
+.btn { height: 40px; padding: 0 30px; background: var(--slate); border: 0; border-radius: 0; color: var(--white); font: 600 13px/40px var(--body); letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; text-shadow: none; transition: background .25s; }
+.btn:hover, .btn[aria-expanded="true"] { background: var(--slate-hi); }
 
-@media (max-width: 640px) {
-  .callout, .callout.right { left: 12px; right: 12px; width: auto; bottom: calc(var(--edge) + 52px); padding: 28px 22px 24px; }
+/* Pop-ups */
+.scrim { position: fixed; inset: 0; z-index: 4; background: rgba(10,12,16,0.45); opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
+.scrim.open { opacity: 1; visibility: visible; transition: opacity .4s ease, visibility 0s; }
+.popup { position: fixed; z-index: 5; left: 50%; top: 50%; width: min(560px, calc(100vw - 32px)); max-height: calc(100svh - 48px); overflow: auto;
+  padding: 40px 40px 34px; background: rgba(28, 32, 38, 0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.12); color: var(--text); box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+  opacity: 0; visibility: hidden; transform: translate(-50%, calc(-50% + 14px)); transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s; }
+.popup.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity .4s ease, transform .4s ease, visibility 0s; }
+.popup.wide { width: min(640px, calc(100vw - 32px)); }
+.close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; padding: 0; background: var(--slate); border: 0; color: var(--white); font: 400 20px/34px var(--body); cursor: pointer; }
+.close:hover { background: var(--slate-hi); }
+.kicker { margin: 0 0 14px; font: 600 12px/1 var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+.popup h2 { margin: 0 0 20px; font: 700 24px/1.25 var(--body); color: var(--white); }
+.popup p { margin: 0 0 16px; }
+.popup b { color: var(--white); }
+.popup ul { list-style: none; margin: 0; padding: 0; }
+.popup li { padding-top: 14px; margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.16); }
+.popup li:empty { display: none; }
+.popup .form { position: relative; height: min(460px, 52svh); background: #ECEBE6; }
+.popup iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.popup .mail { display: inline-block; margin-top: 16px; color: var(--white); font-size: 15px; text-underline-offset: 4px; }
+
+/* Smaller screens */
+@media (max-width: 860px) {
+  body { overflow: auto; }
+  .brand { top: 26px; font-size: 16px; }
+  .sound { top: 18px; font-size: 13px; }
+  .stage { position: relative; left: auto; bottom: auto; transform: none; width: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 110px 22px 36px; }
+  .cols { grid-template-columns: 1fr; row-gap: 30px; }
+  .copy { text-align: left; }
+  .actions { gap: 14px; margin-top: 30px; }
+  .btn { flex: 1; padding: 0 12px; letter-spacing: 0.16em; }
+  .film { position: fixed; }
+  .popup { padding: 34px 22px 26px; }
 }
-@media (prefers-reduced-motion: reduce) { .callout { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .popup, .scrim { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -86,10 +107,29 @@ button { font: inherit; }
 <span class="brand">ZIGGURAT</span>
 <button class="sound" id="sound" type="button" aria-pressed="false">SOUND ON</button>
 
-<button class="trigger left" type="button" aria-controls="who" aria-expanded="false">Who we are</button>
-<button class="trigger right" type="button" aria-controls="work" aria-expanded="false">Work with us</button>
+<main class="stage" id="stage">
+  <div class="cols">
+    <div class="copy">
+      <h1>The architecture of human experience.</h1>
+      <p>Ziggurat is a strategy and design consultancy focused on how people think, work, and gather.</p>
+      <p><b>Advise :</b> Clarity for complex issues and a considered way forward.</p>
+      <p><b>Assess :</b> Insight into how leadership, roles and decision-making work in practice.</p>
+      <p><b>Gather :</b> Intentionally designed moments where people come together for a purpose.</p>
+    </div>
+    <form class="signup" id="signup" novalidate>
+      <label for="email">We look forward to the conversation.</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="Please share your e-mail" required>
+    </form>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" aria-controls="who" aria-expanded="false">Who we are</button>
+    <button class="btn" type="button" aria-controls="work" aria-expanded="false">Work with us</button>
+  </div>
+</main>
 
-<section class="callout left who" id="who" role="dialog" aria-labelledby="who-title" aria-hidden="true">
+<div class="scrim" id="scrim"></div>
+
+<section class="popup" id="who" role="dialog" aria-modal="true" aria-labelledby="who-title" aria-hidden="true">
   <button class="close" type="button" aria-label="Close">&times;</button>
   <p class="kicker">Who we are</p>
   <h2 id="who-title">The architecture of human experience.</h2>
@@ -99,7 +139,7 @@ button { font: inherit; }
   </ul>
 </section>
 
-<section class="callout right work" id="work" role="dialog" aria-labelledby="work-title" aria-hidden="true">
+<section class="popup wide" id="work" role="dialog" aria-modal="true" aria-labelledby="work-title" aria-hidden="true">
   <button class="close" type="button" aria-label="Close">&times;</button>
   <p class="kicker">Work with us</p>
   <h2 id="work-title">Bring us a challenge or an occasion.</h2>
@@ -117,31 +157,47 @@ sound.addEventListener('click', function () {
   if (!film.muted) { film.play(); }
 });
 
-var triggers = document.querySelectorAll('.trigger');
-function setOpen(box, open) {
+var scrim = document.getElementById('scrim');
+var FORM = 'https://form.typeform.com/to/B8ScypuN';
+
+function closeAll() {
+  document.querySelectorAll('.popup.open').forEach(function (b) { setOpen(b, false); });
+}
+function setOpen(box, open, email) {
+  if (open) closeAll();
   box.classList.toggle('open', open);
   box.setAttribute('aria-hidden', String(!open));
-  document.querySelector('[aria-controls="' + box.id + '"]').setAttribute('aria-expanded', String(open));
+  var t = document.querySelector('[aria-controls="' + box.id + '"]');
+  if (t) t.setAttribute('aria-expanded', String(open));
+  scrim.classList.toggle('open', !!document.querySelector('.popup.open'));
   if (open) {
-    var f = box.querySelector('iframe[data-src]');
-    if (f) { f.src = f.getAttribute('data-src'); f.removeAttribute('data-src'); }
+    var f = box.querySelector('iframe');
+    if (f && (f.hasAttribute('data-src') || email)) {
+      f.src = email ? FORM + '#email=' + encodeURIComponent(email) : f.getAttribute('data-src');
+      f.removeAttribute('data-src');
+    }
+    box.querySelector('.close').focus();
   }
 }
-triggers.forEach(function (t) {
+document.querySelectorAll('.btn[aria-controls]').forEach(function (t) {
   t.addEventListener('click', function () {
     var box = document.getElementById(t.getAttribute('aria-controls'));
-    var opening = !box.classList.contains('open');
-    if (window.innerWidth <= 640) {
-      document.querySelectorAll('.callout.open').forEach(function (b) { if (b !== box) setOpen(b, false); });
-    }
-    setOpen(box, opening);
+    setOpen(box, !box.classList.contains('open'));
   });
 });
 document.querySelectorAll('.close').forEach(function (c) {
-  c.addEventListener('click', function () { setOpen(c.closest('.callout'), false); });
+  c.addEventListener('click', function () { setOpen(c.closest('.popup'), false); });
 });
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') document.querySelectorAll('.callout.open').forEach(function (b) { setOpen(b, false); });
+scrim.addEventListener('click', closeAll);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+
+/* E-mail: Enter opens the Work with us form, carrying the address along */
+document.getElementById('signup').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var input = document.getElementById('email');
+  var v = input.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.focus(); input.select(); return; }
+  setOpen(document.getElementById('work'), true, v);
 });
 </script>
 </body>
