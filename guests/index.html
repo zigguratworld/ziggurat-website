@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jeremy &amp; Tre | Help us find you</title>
+<meta name="description" content="A few details so something special can reach you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --stone: #17150F;
+  --white: #FFFFFF;
+  --text: #F4F4F1;
+  --quiet: rgba(244, 244, 241, 0.72);
+  --field: rgba(200, 204, 208, 0.16);
+  --field-on: rgba(200, 204, 208, 0.28);
+  --line: rgba(255, 255, 255, 0.22);
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --edge: clamp(20px, 3.6vw, 58px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: var(--stone); color: var(--text); font: 400 16px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+
+/* A still from the Ziggurat film, held quietly behind everything */
+.scene { position: fixed; inset: 0; z-index: 0; background: var(--stone) url("guests-still.jpg") center 38% / cover no-repeat; }
+.scene::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(10,12,16,0.30) 0%, rgba(10,12,16,0.40) 40%, rgba(10,12,16,0.62) 100%); }
+
+.mark { position: absolute; z-index: 2; top: var(--edge); left: var(--edge); font: 400 clamp(13px, 1.1vw, 18px)/1 var(--serif); letter-spacing: 0.32em; color: var(--white); text-shadow: 0 1px 12px rgba(0,0,0,0.25); }
+
+main { position: relative; z-index: 1; display: flex; justify-content: center; padding: calc(var(--edge) * 2.6) var(--edge) calc(var(--edge) * 1.6); }
+.sheet { width: min(560px, 100%); text-shadow: 0 1px 12px rgba(0,0,0,0.22); }
+
+h1 { margin: 0 0 0.5em; font: 400 clamp(30px, 4vw, 46px)/1.1 var(--serif); color: var(--white); letter-spacing: 0.005em; }
+.lead { margin: 0 0 2.6em; font-size: clamp(15px, 1.1vw, 17px); color: var(--text); max-width: 34em; }
+
+fieldset { margin: 0 0 2.2em; padding: 0; border: 0; }
+legend { padding: 0; margin: 0 0 1em; font: italic 400 clamp(19px, 1.6vw, 23px)/1.2 var(--serif); color: var(--white); }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { margin: 0 0 14px; }
+label, .label { display: block; margin: 0 0 0.45em; font: 600 13px/1.3 var(--body); letter-spacing: 0.02em; color: var(--white); }
+.hint { display: block; margin: -0.2em 0 0.55em; font-size: 12.5px; color: var(--quiet); }
+input[type="text"], input[type="email"], input[type="tel"], textarea {
+  display: block; width: 100%; margin: 0; padding: 0.7em 0.85em; border: 0; border-radius: 0;
+  background: var(--field); color: var(--white); font-size: 15.5px; -webkit-appearance: none; appearance: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+textarea { min-height: 5.5em; resize: vertical; line-height: 1.4; }
+input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.6); font-style: italic; }
+input:focus, textarea:focus { outline: 1px solid rgba(255,255,255,0.4); outline-offset: 0; background: var(--field-on); }
+.req { color: var(--quiet); font-weight: 400; }
+
+/* Choice chips for diet and plus-one */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-block; padding: 0.5em 0.95em; background: var(--field); border: 1px solid transparent; font-size: 14px; color: var(--text); cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .3s ease, border-color .3s ease; }
+.chip input:checked + span { background: rgba(255,255,255,0.88); color: var(--stone); text-shadow: none; }
+.chip input:focus-visible + span { border-color: var(--white); }
+
+.reveal[hidden] { display: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.send { display: inline-block; margin-top: 0.4em; padding: 0.85em 2.2em; border: 1px solid rgba(255,255,255,0.9); background: transparent; color: var(--white); font: 600 14px/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background .4s ease, color .4s ease; }
+.send:hover, .send:focus-visible { background: var(--white); color: var(--stone); text-shadow: none; }
+.send[disabled] { opacity: 0.55; cursor: default; }
+.error { margin: 1em 0 0; font-size: 14px; color: #FFD9C7; }
+.privacy { margin: 2.4em 0 0; font-size: 12.5px; color: var(--quiet); }
+
+.thanks { display: none; }
+.done form, .done .lead, .done .intro { display: none; }
+.done .thanks { display: block; animation: rise 1.6s cubic-bezier(.25,.1,.25,1) both; }
+.thanks p { margin: 0 0 1em; font-size: clamp(15px, 1.1vw, 17px); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+@media (max-width: 560px) {
+  .row { grid-template-columns: 1fr; gap: 0; }
+  main { padding-top: calc(var(--edge) * 4); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"></div>
+<div class="mark">JEREMY &amp; TRE</div>
+
+<main>
+<div class="sheet" id="sheet">
+  <h1 class="intro">Help us find you.</h1>
+  <p class="lead">We're planning something special and would love to make sure it reaches you. It only takes a minute, and it stays just between us.</p>
+
+  <form id="guest" novalidate>
+    <fieldset>
+      <legend>You</legend>
+      <div class="field">
+        <label for="fullName">Full name <span class="req">*</span></label>
+        <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="preferredName">What should we call you?</label>
+        <span class="hint">Only if it's different from your first name.</span>
+        <input id="preferredName" name="preferredName" type="text" autocomplete="nickname">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="phone">Mobile number</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="With country code, e.g. +1">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Where should we send things?</legend>
+      <div class="field">
+        <label for="street">Street address <span class="req">*</span></label>
+        <input id="street" name="street" type="text" autocomplete="address-line1" required>
+      </div>
+      <div class="field">
+        <label for="apt">Apartment, suite, etc.</label>
+        <input id="apt" name="apt" type="text" autocomplete="address-line2">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="city">City <span class="req">*</span></label>
+          <input id="city" name="city" type="text" autocomplete="address-level2" required>
+        </div>
+        <div class="field">
+          <label for="region">State or region</label>
+          <input id="region" name="region" type="text" autocomplete="address-level1">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="postal">Postal code</label>
+          <input id="postal" name="postal" type="text" autocomplete="postal-code">
+        </div>
+        <div class="field">
+          <label for="country">Country <span class="req">*</span></label>
+          <input id="country" name="country" type="text" autocomplete="country-name" required>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>At the table</legend>
+      <span class="label" id="dietLabel">Any dietary needs?</span>
+      <span class="hint">Choose all that apply.</span>
+      <div class="chips field" role="group" aria-labelledby="dietLabel">
+        <label class="chip"><input type="checkbox" name="diet" value="No restrictions"><span>No restrictions</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Vegetarian"><span>Vegetarian</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Vegan"><span>Vegan</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Pescatarian"><span>Pescatarian</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Gluten-free"><span>Gluten-free</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Dairy-free"><span>Dairy-free</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Nut allergy"><span>Nut allergy</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Shellfish allergy"><span>Shellfish allergy</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Kosher"><span>Kosher</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Halal"><span>Halal</span></label>
+        <label class="chip"><input type="checkbox" name="diet" value="Other"><span>Other</span></label>
+      </div>
+      <div class="field">
+        <label for="dietNotes">Anything the kitchen should know?</label>
+        <span class="hint">Allergies, how severe, or other details.</span>
+        <textarea id="dietNotes" name="dietNotes"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>A plus-one</legend>
+      <span class="label" id="plusLabel">Will you be bringing someone?</span>
+      <div class="chips field" role="radiogroup" aria-labelledby="plusLabel">
+        <label class="chip"><input type="radio" name="plusOne" value="Yes"><span>Yes</span></label>
+        <label class="chip"><input type="radio" name="plusOne" value="No"><span>No</span></label>
+        <label class="chip"><input type="radio" name="plusOne" value="Not sure yet"><span>Not sure yet</span></label>
+      </div>
+      <div class="reveal" id="plusDetails" hidden>
+        <div class="field">
+          <label for="plusOneName">Their full name</label>
+          <input id="plusOneName" name="plusOneName" type="text">
+        </div>
+        <div class="field">
+          <label for="plusOneDiet">Their dietary needs, if any</label>
+          <input id="plusOneDiet" name="plusOneDiet" type="text">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Anything else?</legend>
+      <div class="field">
+        <label for="note">A note for us</label>
+        <textarea id="note" name="note" placeholder="Optional"></textarea>
+      </div>
+    </fieldset>
+
+    <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="send" type="submit">Send to Jeremy &amp; Tre</button>
+    <p class="error" id="error" role="alert" hidden></p>
+    <p class="privacy">Your details go only to Jeremy and Tre, and are used only for our celebration.</p>
+  </form>
+
+  <div class="thanks" role="status">
+    <h1>Thank you.</h1>
+    <p>Your details have reached us safely. We're so glad you're part of this, and we'll be in touch.</p>
+    <p>With love,<br>Jeremy &amp; Tre</p>
+  </div>
+</div>
+</main>
+
+<script>
+/* Each submission goes to the Jeremy & Tre guest list in Airtable. */
+var GUESTS_URL = 'https://hooks.airtable.com/workflows/v1/genericWebhook/appgDKBXtj1p6IlsL/wflnvIA7g8n25LnDw/wtrlFlbcvV3dVKeW4';
+
+var form = document.getElementById('guest');
+var err = document.getElementById('error');
+function val(id) { return document.getElementById(id).value.trim(); }
+
+form.querySelectorAll('input[name="plusOne"]').forEach(function (r) {
+  r.addEventListener('change', function () {
+    document.getElementById('plusDetails').hidden = (r.value === 'No');
+  });
+});
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  err.hidden = true;
+  if (val('website')) return; /* bots fill hidden fields */
+
+  var required = ['fullName', 'email', 'street', 'city', 'country'];
+  for (var i = 0; i < required.length; i++) {
+    if (!val(required[i])) { document.getElementById(required[i]).focus(); err.textContent = 'Please fill in the fields marked with a star.'; err.hidden = false; return; }
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) { document.getElementById('email').focus(); err.textContent = 'That email address looks incomplete.'; err.hidden = false; return; }
+
+  var diet = Array.prototype.map.call(form.querySelectorAll('input[name="diet"]:checked'), function (c) { return c.value; });
+  var plus = form.querySelector('input[name="plusOne"]:checked');
+  var payload = {
+    fullName: val('fullName'), preferredName: val('preferredName'), email: val('email'), phone: val('phone'),
+    street: val('street'), apt: val('apt'), city: val('city'), region: val('region'), postal: val('postal'), country: val('country'),
+    dietary: diet.join(', '), dietaryNotes: val('dietNotes'),
+    plusOne: plus ? plus.value : '', plusOneName: val('plusOneName'), plusOneDietary: val('plusOneDiet'),
+    note: val('note'), sentAt: new Date().toISOString()
+  };
+
+  var btn = form.querySelector('.send');
+  btn.disabled = true; btn.textContent = 'Sending';
+  fetch(GUESTS_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) })
+    .then(function () { document.getElementById('sheet').classList.add('done'); window.scrollTo({ top: 0, behavior: 'smooth' }); })
+    .catch(function () {
+      btn.disabled = false; btn.textContent = 'Send to Jeremy & Tre';
+      err.textContent = 'Something went wrong sending this. Please try again in a moment.'; err.hidden = false;
+    });
+});
+</script>
+</body>
+</html>
