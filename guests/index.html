@@ -153,47 +153,16 @@ input:focus, textarea:focus { outline: 1px solid rgba(255,255,255,0.4); outline-
       </div>
     </fieldset>
 
-    <fieldset>
-      <legend>At the table</legend>
-      <span class="label" id="dietLabel">Any dietary needs?</span>
-      <span class="hint">Choose all that apply.</span>
-      <div class="chips field" role="group" aria-labelledby="dietLabel">
-        <label class="chip"><input type="checkbox" name="diet" value="No restrictions"><span>No restrictions</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Vegetarian"><span>Vegetarian</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Vegan"><span>Vegan</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Pescatarian"><span>Pescatarian</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Gluten-free"><span>Gluten-free</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Dairy-free"><span>Dairy-free</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Nut allergy"><span>Nut allergy</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Shellfish allergy"><span>Shellfish allergy</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Kosher"><span>Kosher</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Halal"><span>Halal</span></label>
-        <label class="chip"><input type="checkbox" name="diet" value="Other"><span>Other</span></label>
+    <fieldset id="partner" hidden>
+      <legend>Your partner</legend>
+      <div class="field">
+        <label for="partnerName">Their full name</label>
+        <input id="partnerName" name="partnerName" type="text" autocomplete="off">
       </div>
       <div class="field">
-        <label for="dietNotes">Anything the kitchen should know?</label>
-        <span class="hint">Allergies, how severe, or other details.</span>
-        <textarea id="dietNotes" name="dietNotes"></textarea>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>A plus-one</legend>
-      <span class="label" id="plusLabel">Will you be bringing someone?</span>
-      <div class="chips field" role="radiogroup" aria-labelledby="plusLabel">
-        <label class="chip"><input type="radio" name="plusOne" value="Yes"><span>Yes</span></label>
-        <label class="chip"><input type="radio" name="plusOne" value="No"><span>No</span></label>
-        <label class="chip"><input type="radio" name="plusOne" value="Not sure yet"><span>Not sure yet</span></label>
-      </div>
-      <div class="reveal" id="plusDetails" hidden>
-        <div class="field">
-          <label for="plusOneName">Their full name</label>
-          <input id="plusOneName" name="plusOneName" type="text">
-        </div>
-        <div class="field">
-          <label for="plusOneDiet">Their dietary needs, if any</label>
-          <input id="plusOneDiet" name="plusOneDiet" type="text">
-        </div>
+        <label for="partnerPreferred">What should we call them?</label>
+        <span class="hint">Only if it's different from their first name.</span>
+        <input id="partnerPreferred" name="partnerPreferred" type="text" autocomplete="off">
       </div>
     </fieldset>
 
@@ -208,7 +177,7 @@ input:focus, textarea:focus { outline: 1px solid rgba(255,255,255,0.4); outline-
     <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="send" type="submit">Send to Jeremy &amp; Tre</button>
     <p class="error" id="error" role="alert" hidden></p>
-    <p class="privacy">Your details go only to Jeremy and Tre, and are used only for our celebration.</p>
+    <p class="privacy">Your details go only to Jeremy and Tre, and are never shared.</p>
   </form>
 
   <div class="thanks" role="status">
@@ -227,11 +196,9 @@ var form = document.getElementById('guest');
 var err = document.getElementById('error');
 function val(id) { return document.getElementById(id).value.trim(); }
 
-form.querySelectorAll('input[name="plusOne"]').forEach(function (r) {
-  r.addEventListener('change', function () {
-    document.getElementById('plusDetails').hidden = (r.value === 'No');
-  });
-});
+/* Couples receive the link with ?together, which adds the partner section. */
+var together = /(^|[?&])together(=|&|$)/.test(location.search.slice(1));
+if (together) document.getElementById('partner').hidden = false;
 
 form.addEventListener('submit', function (e) {
   e.preventDefault();
@@ -244,13 +211,10 @@ form.addEventListener('submit', function (e) {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) { document.getElementById('email').focus(); err.textContent = 'That email address looks incomplete.'; err.hidden = false; return; }
 
-  var diet = Array.prototype.map.call(form.querySelectorAll('input[name="diet"]:checked'), function (c) { return c.value; });
-  var plus = form.querySelector('input[name="plusOne"]:checked');
   var payload = {
     fullName: val('fullName'), preferredName: val('preferredName'), email: val('email'), phone: val('phone'),
     street: val('street'), apt: val('apt'), city: val('city'), region: val('region'), postal: val('postal'), country: val('country'),
-    dietary: diet.join(', '), dietaryNotes: val('dietNotes'),
-    plusOne: plus ? plus.value : '', plusOneName: val('plusOneName'), plusOneDietary: val('plusOneDiet'),
+    couple: together ? 'Yes' : 'No', partnerName: together ? val('partnerName') : '', partnerPreferred: together ? val('partnerPreferred') : '',
     note: val('note'), sentAt: new Date().toISOString()
   };
 
