@@ -96,6 +96,9 @@ button, input { font: inherit; }
   .panel:not(.open) { pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) { .panel { transition: none !important; } }
+.signup [hidden] { display: none !important; }
+.signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.signup .sent { display: flex; align-items: center; min-height: var(--field-h); margin: 0 0 30px; color: var(--white); font: italic 400 var(--fs-pb)/1.4 var(--body); }
 </style>
 </head>
 <body>
@@ -118,6 +121,8 @@ button, input { font: inherit; }
     </div></div>
     <form class="signup panel" id="work" aria-hidden="true" novalidate><div class="inner">
       <label for="email">We look forward to the conversation.</label>
+      <p class="sent" id="sent" role="status" hidden>Thank you. You will hear from us personally.</p>
+      <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input id="email" name="email" type="email" autocomplete="email" placeholder="Please share your e-mail" required>
     </div></form>
   </div>
@@ -195,13 +200,27 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') document.querySelectorAll('.panel.open').forEach(function (p) { setOpen(p, false); });
 });
 
-/* E-mail: Enter opens an e-mail to Ziggurat with the address filled in */
+/* E-mail: Enter sends the address to Pillaris (Airtable), which logs the inquiry,
+   researches it and drafts Jeremy's reply. If the request cannot be sent, it falls
+   back to opening an e-mail to Ziggurat with the address filled in. */
+var INTAKE_URL = 'https://hooks.airtable.com/workflows/v1/genericWebhook/appkmosC5LSSfLPO7/wflri6CV8wrHPBNbY/wtrqsU8DmnfP62wW2';
 document.getElementById('work').addEventListener('submit', function (e) {
   e.preventDefault();
   var input = document.getElementById('email');
   var v = input.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.focus(); input.select(); return; }
-  location.href = 'mailto:jeremy@ziggurat.world?subject=' + encodeURIComponent('The conversation') + '&body=' + encodeURIComponent('Please reach me at ' + v);
+  if (document.getElementById('website').value) return; /* bots fill hidden fields */
+  input.disabled = true;
+  fetch(INTAKE_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: JSON.stringify({ email: v, source: 'Website', page: location.href, sentAt: new Date().toISOString() })
+  }).then(function () {
+    input.hidden = true;
+    document.getElementById('sent').hidden = false;
+  }).catch(function () {
+    location.href = 'mailto:jeremy@ziggurat.world?subject=' + encodeURIComponent('The conversation') + '&body=' + encodeURIComponent('Please reach me at ' + v);
+  });
 });
 </script>
 </body>
