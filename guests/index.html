@@ -57,7 +57,7 @@ input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.6); font-s
 input:focus, textarea:focus { outline: 1px solid rgba(255,255,255,0.4); outline-offset: 0; background: var(--field-on); }
 .req { color: var(--quiet); font-weight: 400; }
 
-/* Choice chips for diet and plus-one */
+/* Choice chips (unused) */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; }
 .chip { position: relative; }
 .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -212,7 +212,7 @@ form.addEventListener('submit', function (e) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) { document.getElementById('email').focus(); err.textContent = 'That email address looks incomplete.'; err.hidden = false; return; }
 
   var payload = {
-    fullName: val('fullName'), preferredName: val('preferredName'), email: val('email'), phone: val('phone'),
+    fullName: val('fullName'), preferredName: val('preferredName') || val('fullName').replace(/,/g, ' ').trim().split(/\s+/)[0], email: val('email'), phone: val('phone'),
     street: val('street'), apt: val('apt'), city: val('city'), region: val('region'), postal: val('postal'), country: val('country'),
     couple: together ? 'Yes' : 'No', partnerName: together ? val('partnerName') : '', partnerPreferred: together ? val('partnerPreferred') : '',
     note: val('note'), sentAt: new Date().toISOString()
