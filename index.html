@@ -214,7 +214,7 @@ document.getElementById('work').addEventListener('submit', function (e) {
   fetch(INTAKE_URL, {
     method: 'POST',
     mode: 'no-cors',
-    body: JSON.stringify({ email: v, source: 'Website', page: location.href, sentAt: new Date().toISOString() })
+    body: new URLSearchParams({ email: v, source: 'Website', page: location.href, sentAt: new Date().toISOString() })
   }).then(function () {
     input.hidden = true;
     document.getElementById('sent').hidden = false;
