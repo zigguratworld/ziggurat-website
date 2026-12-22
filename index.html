@@ -103,6 +103,14 @@ button, input { font: inherit; }
 .signup .go:hover, .signup .go:focus-visible { opacity: 1; background: rgba(214, 218, 222, 0.2); outline: none; }
 .signup .go svg { width: 58%; height: 58%; }
 .signup .go:disabled { opacity: 0.35; cursor: default; }
+.signup .go { background: rgba(20, 22, 24, 0.38); opacity: 1; }
+.signup .go:hover, .signup .go:focus-visible { background: rgba(20, 22, 24, 0.6); }
+/* Keep Chrome/Safari autofill from turning the field pale and hiding the arrow */
+.signup input:-webkit-autofill, .signup input:-webkit-autofill:hover, .signup input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--white); caret-color: var(--white);
+  -webkit-box-shadow: 0 0 0 100px rgba(58, 60, 62, 0.92) inset; box-shadow: 0 0 0 100px rgba(58, 60, 62, 0.92) inset;
+  transition: background-color 600000s 0s; }
+.signup input:autofill { -webkit-text-fill-color: var(--white); box-shadow: 0 0 0 100px rgba(58, 60, 62, 0.92) inset; }
 .signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .signup .sent { display: flex; align-items: center; min-height: var(--field-h); margin: 0 0 30px; color: var(--white); font: italic 400 var(--fs-pb)/1.4 var(--body); }
 </style>
