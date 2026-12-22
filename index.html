@@ -147,11 +147,7 @@ button, input { font: inherit; }
         <input id="email" name="email" type="email" autocomplete="email" placeholder="Please share your e-mail" required>
         <button class="go" id="go" type="submit" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="chips" id="chips" hidden>
-        <button type="button" class="chip" data-v="Within 3 months">Within 3 months</button>
-        <button type="button" class="chip" data-v="This year">This year</button>
-        <button type="button" class="chip" data-v="Just exploring">Just exploring</button>
-      </div>
+      <div class="chips" id="chips" hidden></div>
       <button type="button" class="skip" id="skip" hidden>Skip</button>
     </div></form>
   </div>
@@ -229,47 +225,75 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') document.querySelectorAll('.panel.open').forEach(function (p) { setOpen(p, false); });
 });
 
-/* Work with us: a few short questions, one at a time. Each answer is sent to
-   Pillaris (Airtable) as soon as it is given, so the inquiry exists from the first
-   step; later answers update the same inquiry. The last answer, or leaving the page,
-   marks the intake complete, which starts research and the thank-you. */
+/* Work with us: a few short questions, one at a time, mostly one tap each.
+   What follows "What can we help with?" depends on the answer. Each answer is
+   sent to Pillaris (Airtable) as soon as it is given, so the inquiry exists from
+   the first step; later answers update the same inquiry. Finishing, or leaving the
+   page, marks the intake complete, which starts research and the thank-you. */
 var INTAKE_URL = 'https://hooks.airtable.com/workflows/v1/genericWebhook/appkmosC5LSSfLPO7/wflri6CV8wrHPBNbY/wtrqsU8DmnfP62wW2';
-var STEPS = [
-  { key: 'email', ask: 'We look forward to the conversation.', ph: 'Please share your e-mail', type: 'email', ac: 'email' },
-  { key: 'name', ask: 'And your full name?', ph: 'First and last name', type: 'text', ac: 'name' },
-  { key: 'organization', ask: 'Your organization?', ph: 'Organization (optional)', type: 'text', ac: 'organization', optional: true },
-  { key: 'about', ask: 'In a sentence, what are you hoping to bring about?', ph: 'A sentence is plenty', type: 'text', ac: 'off' },
-  { key: 'timing', ask: 'And when?', chips: true }
-];
+var WHEN = ['Within 3 months', '3\u20136 months', '6\u201312 months', 'Over a year', 'Not set yet'];
+var Q = {
+  email: { ask: 'We look forward to the conversation.', ph: 'Please share your e-mail', type: 'email', ac: 'email' },
+  name: { ask: 'And your full name?', ph: 'First and last name', type: 'text', ac: 'name' },
+  organization: { ask: 'Your organization?', ph: 'Organization (optional)', type: 'text', ac: 'organization', optional: true },
+  help: { ask: 'What can we help with?', options: ['A gathering or event', 'Advice on a decision or challenge', 'An assessment of how we work', 'Something else'] },
+  kind: { ask: 'What kind of gathering?', options: ['Wedding or celebration', 'Retreat', 'Conference or summit', 'Dinner or gala', 'Other'] },
+  timing: { ask: 'When?', options: WHEN },
+  size: { ask: 'How many people?', options: ['Under 25', '25\u2013100', '100\u2013300', '300+'] },
+  where: { ask: 'Where?', options: ['Malta', 'Elsewhere in Europe', 'United States', 'Not decided'] },
+  focus: { ask: 'What is it about?', options: ['Strategy or a big decision', 'Leadership and teams', 'Change or growth', 'Other'] },
+  about: { ask: 'Anything else we should know?', ph: 'Optional', type: 'text', ac: 'off', optional: true }
+};
 var form = document.getElementById('work'), input = document.getElementById('email'), go = document.getElementById('go');
 var ask = document.getElementById('ask'), chips = document.getElementById('chips'), skip = document.getElementById('skip');
 var field = document.getElementById('field'), sent = document.getElementById('sent');
-var answers = { email: '', name: '', organization: '', about: '', timing: '' }, step = 0, started = false, finished = false;
+var answers = { email: '', name: '', organization: '', help: '', kind: '', timing: '', size: '', where: '', focus: '', about: '' };
+var path = ['email', 'name', 'organization', 'help'], step = 0, started = false, finished = false;
 
+function route() {
+  var h = answers.help, rest;
+  if (h === 'A gathering or event') rest = ['kind', 'timing', 'size', 'where', 'about'];
+  else if (h === 'Advice on a decision or challenge' || h === 'An assessment of how we work') rest = ['focus', 'timing', 'about'];
+  else rest = ['about'];
+  path = ['email', 'name', 'organization', 'help'].concat(rest);
+  if (h === 'Something else') { Q.about.ask = 'Tell us a little about it.'; Q.about.ph = 'A sentence is plenty'; Q.about.optional = false; }
+  else { Q.about.ask = 'Anything else we should know?'; Q.about.ph = 'Optional'; Q.about.optional = true; }
+}
 function payload(complete) {
-  return new URLSearchParams({ email: answers.email, name: answers.name, organization: answers.organization, about: answers.about,
-    timing: answers.timing, step: String(step + 1), complete: complete ? 'Yes' : 'No', source: 'Website', page: location.href, sentAt: new Date().toISOString() });
+  var p = { step: String(step + 1), complete: complete ? 'Yes' : 'No', source: 'Website', page: location.href, sentAt: new Date().toISOString() };
+  for (var k in answers) p[k] = answers[k];
+  return new URLSearchParams(p);
 }
 function save(complete) {
   return fetch(INTAKE_URL, { method: 'POST', mode: 'no-cors', body: payload(complete), keepalive: true });
 }
-function show(i) {
-  var s = STEPS[i];
+function show() {
+  var key = path[step], q = Q[key];
   form.classList.add('fading');
   setTimeout(function () {
-    ask.textContent = s.ask;
-    field.hidden = !!s.chips; chips.hidden = !s.chips; skip.hidden = !s.optional;
-    if (!s.chips) {
-      input.value = answers[s.key] || ''; input.type = s.type; input.placeholder = s.ph;
-      input.setAttribute('autocomplete', s.ac); input.name = s.key; input.disabled = false; go.disabled = false;
+    ask.textContent = q.ask;
+    var tap = !!q.options;
+    field.hidden = tap; chips.hidden = !tap; skip.hidden = !q.optional;
+    if (tap) {
+      chips.innerHTML = '';
+      q.options.forEach(function (o) {
+        var c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = o; c.setAttribute('data-v', o);
+        chips.appendChild(c);
+      });
+    } else {
+      input.value = answers[key] || ''; input.type = q.type; input.placeholder = q.ph;
+      input.setAttribute('autocomplete', q.ac); input.name = key; input.disabled = false; go.disabled = false;
     }
     form.classList.remove('fading');
-    if (!s.chips) input.focus({ preventScroll: true });
+    if (!tap) input.focus({ preventScroll: true });
   }, 450);
 }
-function next() {
-  step += 1;
-  if (step < STEPS.length) show(step);
+function answer(key, v) {
+  answers[key] = v;
+  if (key === 'help') route();
+  if (step === path.length - 1) { finish(); return; }
+  save(false).catch(function () {});
+  step += 1; show();
 }
 function finish() {
   finished = true;
@@ -283,25 +307,23 @@ function finish() {
 form.addEventListener('submit', function (e) {
   e.preventDefault();
   if (document.getElementById('website').value) return; /* bots fill hidden fields */
-  var s = STEPS[step], v = input.value.trim();
-  if (s.key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.focus(); input.select(); return; }
-  if (!v && !s.optional) { input.focus(); return; }
-  answers[s.key] = v;
-  if (s.key === 'email') {
-    input.disabled = true; go.disabled = true;
-    save(false).then(function () { started = true; next(); }).catch(function () {
+  var key = path[step], q = Q[key], v = input.value.trim();
+  if (q.options) return;
+  if (key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.focus(); input.select(); return; }
+  if (!v && !q.optional) { input.focus(); return; }
+  if (key === 'email') {
+    answers.email = v; input.disabled = true; go.disabled = true;
+    save(false).then(function () { started = true; step += 1; show(); }).catch(function () {
       location.href = 'mailto:jeremy@ziggurat.world?subject=' + encodeURIComponent('The conversation') + '&body=' + encodeURIComponent('Please reach me at ' + v);
     });
     return;
   }
-  save(false).catch(function () {});
-  next();
+  answer(key, v);
 });
-skip.addEventListener('click', function () { answers.organization = ''; save(false).catch(function () {}); next(); });
+skip.addEventListener('click', function () { answer(path[step], ''); });
 chips.addEventListener('click', function (e) {
   var c = e.target.closest('.chip'); if (!c) return;
-  answers.timing = c.getAttribute('data-v');
-  finish();
+  answer(path[step], c.getAttribute('data-v'));
 });
 /* Someone who stops partway still gets their thank-you: leaving the page finishes the intake. */
 function leaving() {
