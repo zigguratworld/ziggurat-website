@@ -97,6 +97,12 @@ button, input { font: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .panel { transition: none !important; } }
 .signup [hidden] { display: none !important; }
+.signup .field { position: relative; }
+.signup .field input { padding-right: calc(var(--field-h) + 0.4em); }
+.signup .go { position: absolute; top: 0; right: 0; width: var(--field-h); height: var(--field-h); padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.85; transition: opacity .3s ease, background .3s ease; }
+.signup .go:hover, .signup .go:focus-visible { opacity: 1; background: rgba(214, 218, 222, 0.2); outline: none; }
+.signup .go svg { width: 58%; height: 58%; }
+.signup .go:disabled { opacity: 0.35; cursor: default; }
 .signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .signup .sent { display: flex; align-items: center; min-height: var(--field-h); margin: 0 0 30px; color: var(--white); font: italic 400 var(--fs-pb)/1.4 var(--body); }
 </style>
@@ -123,7 +129,10 @@ button, input { font: inherit; }
       <label for="email">We look forward to the conversation.</label>
       <p class="sent" id="sent" role="status" hidden>Thank you. You will hear from us personally.</p>
       <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <input id="email" name="email" type="email" autocomplete="email" placeholder="Please share your e-mail" required>
+      <div class="field" id="field">
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="Please share your e-mail" required>
+        <button class="go" id="go" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </div>
     </div></form>
   </div>
   <div class="actions">
@@ -200,7 +209,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') document.querySelectorAll('.panel.open').forEach(function (p) { setOpen(p, false); });
 });
 
-/* E-mail: Enter sends the address to Pillaris (Airtable), which logs the inquiry,
+/* E-mail: Enter or the arrow sends the address to Pillaris (Airtable), which logs the inquiry,
    researches it and drafts Jeremy's reply. If the request cannot be sent, it falls
    back to opening an e-mail to Ziggurat with the address filled in. */
 var INTAKE_URL = 'https://hooks.airtable.com/workflows/v1/genericWebhook/appkmosC5LSSfLPO7/wflri6CV8wrHPBNbY/wtrqsU8DmnfP62wW2';
@@ -211,12 +220,13 @@ document.getElementById('work').addEventListener('submit', function (e) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.focus(); input.select(); return; }
   if (document.getElementById('website').value) return; /* bots fill hidden fields */
   input.disabled = true;
+  document.getElementById('go').disabled = true;
   fetch(INTAKE_URL, {
     method: 'POST',
     mode: 'no-cors',
     body: new URLSearchParams({ email: v, source: 'Website', page: location.href, sentAt: new Date().toISOString() })
   }).then(function () {
-    input.hidden = true;
+    document.getElementById('field').hidden = true;
     document.getElementById('sent').hidden = false;
   }).catch(function () {
     location.href = 'mailto:jeremy@ziggurat.world?subject=' + encodeURIComponent('The conversation') + '&body=' + encodeURIComponent('Please reach me at ' + v);
